@@ -14,9 +14,11 @@
 \clearpage
 \tableofcontents
 \clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{List of Figures}
 \listoffigures
 \clearpage
+\phantomsection
 \addcontentsline{toc}{chapter}{List of Tables}
 \listoftables
 \input{latex/frontmatter/dedication}
@@ -34,6 +36,8 @@
 \include{latex/chapters/ch7-conclusion}
 
 % ---------------- back matter ----------------
+\clearpage
+\phantomsection
 \printbibliography[heading=bibintoc,title={REFERENCES}]
 % The supporting information is a separate supplemental file: supplement.tex.
 
