@@ -2,11 +2,14 @@
 
 c) Transmission scattering from a sphere of radius a = 10 nm, the object of (a): the form factor sampled on a
    detector q grid, with the Guinier plateau, the first minimum at qa = 4.49 and the Porod q^-4 decay.
-d) Specular reflectivity of the film of (b): the ZnPc film of Chapter 4 at 293 eV (ZnPc 173.7 A, sigma 8.4 A /
-   interface 15 A with the anisotropy reversed, sigma 4 A / SiO2 6.9 A, sigma 4 A / Si, sigma 1.2 A), computed with
-   the refloxide 4x4 transfer matrix, as in the defense reflectivity animation. Annotated: the s and p critical edges,
-   the p-polarized Brewster minimum, the fringe spacing 2 pi / t, and the effect of roughness (the same stack with
-   every sigma = 0).
+d) Specular reflectivity of the film of (b): a 60 nm ZnPc film with the Chapter 4 optical constants at 278 eV, below
+   the first resonance, where both decrements are positive (delta_xx 0.95e-3, delta_zz 0.61e-3), on the Chapter 4
+   interface and oxide (ZnPc 600 A, sigma 8.4 A / interface 15 A with the anisotropy reversed, sigma 4 A / SiO2 6.9 A,
+   sigma 4 A / Si, sigma 1.2 A), computed with the refloxide 4x4 transfer matrix. The film is thicker than the
+   Chapter 4 film (17 nm) so that the film, not the absorbing Si substrate, sets both critical edges: s polarization
+   ends total reflection at q_c,s = (4 pi / lambda) (2 delta_xx)^1/2 and p polarization at q_c,p from delta_zz,
+   shown on a linear scale in the inset. Annotated: the two critical edges, the p-polarized Brewster minimum, the
+   fringe spacing 2 pi / t, and the effect of roughness (the same stack with every sigma = 0).
 Run with the refl-analysis environment (refloxide, periodictable).
 """
 import json, os
@@ -19,12 +22,13 @@ from matplotlib.patches import Rectangle, Circle, Arc
 import refloxide
 
 FACTS = {}
-E = 293.0
+E = 278.0
+T_FILM = 600.0     # thick enough that the film, not the substrate, sets both critical edges
 LAM = 12398.42 / E
 K4 = 4 * np.pi / LAM
 
 # ---------------------------------------------------------------- reflectivity of the Chapter 4 stack
-oc = pd.read_csv(os.path.expanduser('~/mnt/refl-analysis/@models/optical/znpc/exp.csv'))
+oc = pd.read_csv(os.environ.get('ZNPC_OC', os.path.expanduser('~/mnt/refl-analysis/@models/optical/znpc/exp.csv')))
 r = oc.iloc[(oc.energy - E).abs().argmin()]
 zx, zz = complex(r.n_xx, r.n_ixx), complex(r.n_zz, r.n_izz)        # delta + i beta
 iso = (2 * zx + zz) / 3
@@ -35,11 +39,11 @@ def bulk(formula, rho):
 sio2, si = bulk('SiO2', 2.2), bulk('Si', 2.33)
 def diag(a, c):
     return np.diag([a, a, c])
-q = np.linspace(0.002, 0.26, 3000)   # 4 pi / lambda = 0.297 per angstrom at 293 eV, so 0.26 is a grazing angle of 61 degrees
+q = np.linspace(0.001, 0.26, 6000)   # 4 pi / lambda = 0.282 per angstrom at 278 eV, so 0.26 is a grazing angle of 67 degrees
 def refl(rough=True):
     s = 1.0 if rough else 0.0
     layers = np.array([[0, 0, 0, 0],
-                       [173.7, 0, 0, 8.4 * s],
+                       [T_FILM, 0, 0, 8.4 * s],
                        [15.0, 0, 0, 4.0 * s],
                        [6.9, 0, 0, 4.0 * s],
                        [0, 0, 0, 1.2 * s]], float)
@@ -48,14 +52,17 @@ def refl(rough=True):
     return R[:, 1, 1].real, R[:, 0, 0].real          # s, p
 Rs, Rp = refl(True)
 Rs0, Rp0 = refl(False)
-qc_s = K4 * np.sqrt(2 * si.real)           # s sees the in-plane film index, nearly vacuum here, so the substrate sets its edge
-qc_p = K4 * np.sqrt(2 * zz.real)           # p sees the out-of-plane film index
+qc_s = K4 * np.sqrt(2 * zx.real)           # s samples the in-plane film index
+qc_p = K4 * np.sqrt(2 * zz.real)           # p samples the out-of-plane film index
+low = q < 0.03                             # where each simulated edge falls (steepest descent of R)
+edge_s = float(q[low][np.argmin(np.gradient(Rs[low]))]); edge_p = float(q[low][np.argmin(np.gradient(Rp[low]))])
 hi = q > 0.12
 qB = float(q[hi][np.argmin(Rp[hi])])
 thB = float(np.degrees(np.arcsin(qB / K4)))
 mins = [i for i in range(1, len(q) - 1) if Rs[i] < Rs[i - 1] and Rs[i] < Rs[i + 1] and 0.05 < q[i] < 0.16]
 q1, q2 = float(q[mins[0]]), float(q[mins[1]])
-FACTS.update(qc_s=float(qc_s), qc_p=float(qc_p), qB=qB, thB=thB, fringe=(q1, q2, q2 - q1, 2 * np.pi / (173.7 + 15 + 6.9)),
+FACTS.update(qc_s=float(qc_s), qc_p=float(qc_p), qB=qB, thB=thB, fringe=(q1, q2, q2 - q1, 2 * np.pi / (T_FILM + 15 + 6.9)),
+             edge_s=edge_s, edge_p=edge_p, thc_s=float(np.degrees(np.sqrt(2 * zx.real))), thc_p=float(np.degrees(np.sqrt(2 * zz.real))),
              delta_xx=zx.real, delta_zz=zz.real, delta_si=si.real)
 
 # ---------------------------------------------------------------- figure
@@ -118,30 +125,34 @@ c.set_xlabel(r'$q$ (Å$^{-1}$)'); c.set_ylabel('Scattered intensity (arb.)')
 
 # d, reflectivity of the film of (b)
 d = fig.add_axes([0.6, 0.09, 0.385, 0.38])
-d.semilogy(q, Rs0, color=RED, lw=0.7, ls=(0, (2, 2)), alpha=0.8)
-d.semilogy(q, Rp0, color=BLACK, lw=0.7, ls=(0, (2, 2)), alpha=0.8)
-d.semilogy(q, Rs, color=RED, lw=1.3, label='s')
-d.semilogy(q, Rp, color=BLACK, lw=1.3, label='p')
-qd = q[::40]
-for y_, col in ((Rs, RED), (Rp, BLACK)):
-    d.semilogy(qd, y_[::40], 'o', ms=2.0, mfc='white', mec=col, mew=0.6)
-for x_, lab, col, ha, dx in ((qc_p, r'$q_{c,p}$', BLACK, 'right', -0.002), (qc_s, r'$q_{c,s}$', RED, 'left', 0.002)):
-    d.axvline(x_, color=col, lw=0.7, ls='--')
-    d.text(x_ + dx, 3e-8 if col == BLACK else 3e-9, lab, fontsize=7, color=col, ha=ha)
-d.axvline(qB, color=GRAY, lw=0.7, ls='--')
-d.text(qB - 0.004, 1e-2, f'Brewster\n{thB:.0f}°', fontsize=7, color=GRAY, ha='right', va='center')
-ymid = min(Rs[mins[0]], Rs[mins[1]]) / 12
+d.semilogy(q, Rs0, color=RED, lw=0.6, ls=(0, (2, 2)), alpha=0.8)
+d.semilogy(q, Rp0, color=BLACK, lw=0.6, ls=(0, (2, 2)), alpha=0.8)
+d.semilogy(q, Rs, color=RED, lw=1.0, label='s')
+d.semilogy(q, Rp, color=BLACK, lw=1.0, label='p')
+d.axvline(qB, ymax=0.6, color=GRAY, lw=0.7, ls='--')
+d.text(qB + 0.004, 2.5e-9, f'Brewster {thB:.0f}°', fontsize=7, color=GRAY, ha='left', va='bottom')
+ymid = min(Rs[mins[0]], Rs[mins[1]]) / 8
 for qm, im in ((q1, mins[0]), (q2, mins[1])):
     d.plot([qm, qm], [ymid, Rs[im]], color=RED, lw=0.6, ls=':')
-d.annotate('', xy=(q1, ymid), xytext=(q2, ymid), arrowprops=dict(arrowstyle='<->', color=RED, lw=0.9))
-d.text((q1 + q2) / 2, ymid / 6, r'$\Delta q = 2\pi/t$', fontsize=7.5, color=RED, ha='center')
-sel = (q > 0.17) & (q < 0.21)
+d.annotate('', xy=(q1, ymid), xytext=(q2, ymid), arrowprops=dict(arrowstyle='<->', color=RED, lw=0.8, shrinkA=0, shrinkB=0))
+d.text((q1 + q2) / 2, ymid / 5, r'$\Delta q = 2\pi/t$', fontsize=7.5, color=RED, ha='center', va='top')
+sel = (q > 0.225) & (q < 0.24)
 i3 = np.where(sel)[0][np.argmax(Rs0[sel])]
-d.annotate('', xy=(q[i3], Rs[i3] * 1.1), xytext=(q[i3], Rs0[i3] * 12), arrowprops=dict(arrowstyle='->', color=GRAY, lw=0.9))
-d.text(q[i3], Rs0[i3] * 15, 'roughness', fontsize=7, color=GRAY, ha='center', va='bottom')
+d.annotate('', xy=(q[i3], Rs[i3] * 1.15), xytext=(q[i3], Rs0[i3] * 4.5), arrowprops=dict(arrowstyle='->', color=GRAY, lw=0.9))
+d.text(q[i3], Rs0[i3] * 5, 'roughness', fontsize=7, color=GRAY, ha='center', va='bottom')
 d.set_xlim(0, 0.26); d.set_ylim(1e-9, 2)
 d.set_xlabel(r'$q_z$ (Å$^{-1}$)'); d.set_ylabel('Reflectivity')
-d.legend(loc='upper center', handlelength=1.4, bbox_to_anchor=(0.6, 1.0), ncol=2)
+d.legend(loc='lower left', handlelength=1.4, ncol=2)
+# inset: the two critical edges on a linear scale
+e = d.inset_axes([0.42, 0.70, 0.56, 0.29])
+e.plot(q, Rs, color=RED, lw=1.0); e.plot(q, Rp, color=BLACK, lw=1.0)
+for x_, lab, col, ha, dx, y_ in ((qc_p, r'$q_{c,p}$', BLACK, 'right', -0.0004, 0.14), (qc_s, r'$q_{c,s}$', RED, 'left', 0.0004, 0.88)):
+    e.axvline(x_, color=col, lw=0.7, ls='--')
+    e.text(x_ + dx, y_, lab, fontsize=7, color=col, ha=ha, va='center')
+e.set_xlim(0, 0.024); e.set_ylim(0, 1.02)
+e.set_xticks([0.01, 0.02]); e.set_yticks([0.5, 1])
+e.set_facecolor('white')
+e.tick_params(labelsize=6, length=2, pad=1.5)
 for ax_, s_, x_, y_ in ((a, 'a', 0.0, 0.985), (b, 'b', 0.52, 0.985), (c, 'c', 0.0, 0.49), (d, 'd', 0.52, 0.49)):
     fig.text(x_, y_, s_, fontsize=LABEL_FS, fontweight='bold', va='top', ha='left')
 save(fig, 'fig2-01_scattering-geometry')
