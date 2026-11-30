@@ -46,19 +46,19 @@ Real interfaces are rough or graded, which damps the specular reflectivity at ea
 
 \begin{figure}
   \centering
-  \includegraphics[width=\linewidth,height=0.75\textheight,keepaspectratio]{beamline-schematic}
-  \caption[Beamline schematic of ALS Beamline 11.0.1.2.]{Beamline schematic of ALS Beamline 11.0.1.2. (a) Optical path of X-rays: (1) UPS undulator injection source producing polarized photons, (2) toroidal focusing mirror, (3) beam shaping slits, (4) vertical deflection steering and focusing mirrors, (5) grating monochromator for energy selection, (6) higher order suppression optics to remove higher harmonics and linearly attenuate the beam, (7) gold mesh intensity monitor, (8) reflectometer chamber. (b) Interior of the 11.0.1.2 chamber: (1) beam entrance path after leaving the beam shaping slits, (2) sample stage with four rotation axes, (3) area detector with three degrees of freedom mounted on a goniometer rotation arm with near coaxial rotation with the sample stage.}
+  \includegraphics[width=\linewidth,height=0.75\textheight,keepaspectratio]{fig3-03_beamline-schematic}
+  \caption[Beamline schematic of ALS Beamline 11.0.1.2.]{Beamline schematic of ALS Beamline 11.0.1.2. (a) Interior of the 11.0.1.2 reflectometer chamber with the incident beam entering from the right. The sample stage (2) has four rotation axes and sets the sample angle \(\theta_{s}\) and height \(z\). The area detector (3) is mounted on a goniometer arm that rotates by \(\theta_{d}\) nearly coaxially with the sample stage, about the axis marked at the sample. (b) Side view of the X-ray path from the undulator (right) to the chamber (left). The undulator emits a broadband beam of polarized photons, which a toroidal mirror focuses, beam shaping slits define, and a steering mirror directs onto the grating. The grating disperses the beam and the exit slit passes a single energy. Higher order suppression optics remove higher harmonics and linearly attenuate the beam, the gold mesh monitors the incident intensity \(I_{0}\), and a deflection mirror at \(\approx 5^{\circ}\) grazing incidence directs the beam up through the JJ scatter slits into the chamber.}
   \label{fig:3.3}
 \end{figure}
 
-Resonant reflectivity is recorded on the area detector (\cref{fig:3.3}b, 3) after reflection from the sample (\cref{fig:3.3}b, 2), with each measurement following four steps.
+Resonant reflectivity is recorded on the area detector (\cref{fig:3.3}a, 3) after reflection from the sample (\cref{fig:3.3}a, 2), with each measurement following four steps.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \item
   \textbf{Beam Shaping} -- The beam defining slits, higher order suppressor, and focusing mirrors are fine tuned to block anomalous scattering from the optical elements while lowering the intensity so the direct beam can safely be measured on the area detector without damage.
 \item
-  \textbf{Sample Alignment} -- The sample theta and height (\cref{fig:3.3}b, \(\theta_{s}\) and \(z\) respectively) are iteratively aligned to the direct beam so that the \(\theta_{s} = 0\) corresponds to perfectly grazing, with \(z\) set to cut the beam intensity in half.
+  \textbf{Sample Alignment} -- The sample theta and height (\cref{fig:3.3}a, \(\theta_{s}\) and \(z\) respectively) are iteratively aligned to the direct beam so that the \(\theta_{s} = 0\) corresponds to perfectly grazing, with \(z\) set to cut the beam intensity in half.
 \item
   \textbf{Scan Definition} -- The experimental orchestration scan is configured to capture upwards of 10 orders of magnitude of signal as a function of sample and detector angles \(\theta_{s\ }\ \&\ \theta_{d}\) while maintaining normalizability.
 \item
