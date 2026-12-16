@@ -25,7 +25,7 @@ Within this dissertation the database answers a need that the preceding chapters
 \begin{figure}[htp]
   \centering
   \includegraphics[width=0.95\linewidth,height=0.75\textheight,keepaspectratio]{fig6-01_data-model}
-  \caption[Simplified entity relationship diagram of the X-ray Atlas data model.]{Simplified entity relationship diagram of the X-ray Atlas data model. Boxes correspond to the record types a user queries; the production schema normalizes several of these into additional tables for workflow and provenance tracking.}
+  \caption[Simplified entity relationship diagram of the\protect\\ X-ray Atlas data model.]{Simplified entity relationship diagram of the X-ray Atlas data model. Boxes correspond to the record types a user queries; the production schema normalizes several of these into additional tables for workflow and provenance tracking.}
   \label{fig:6.1}
 \end{figure}
 
@@ -172,7 +172,7 @@ Citation follows two conventions depending on scope. An individual dataset is ci
 \begin{figure}[htp]
   \centering
   \includegraphics[width=\linewidth,height=0.75\textheight,keepaspectratio]{fig6-08_architecture}
-  \caption[Architecture of X-ray Atlas and the lineage of optical models.]{Architecture of X-ray Atlas and the lineage of optical models. (a) X-ray Atlas holds the database and files behind the web application and the REST interface /api/v1, with ORCID handling sign-in and Zenodo issuing DOIs. The browser reaches the web application, while the \pkg{xrayatlas} Python package and the \pkg{xatlas} command-line client (red) share the REST interface. (b) An optical model pins a dataset revision, the default model can be forked into independently versioned models (red), and a citation lists the model, its dataset revisions, and every ancestor in the chain.}
+  \caption[Architecture of X-ray Atlas and the lineage\protect\\ of optical models.]{Architecture of X-ray Atlas and the lineage of optical models. (a) X-ray Atlas holds the database and files behind the web application and the REST interface /api/v1, with ORCID handling sign-in and Zenodo issuing DOIs. The browser reaches the web application, while the \pkg{xrayatlas} Python package and the \pkg{xatlas} command-line client (red) share the REST interface. (b) An optical model pins a dataset revision, the default model can be forked into independently versioned models (red), and a citation lists the model, its dataset revisions, and every ancestor in the chain.}
   \label{fig:6.8}
 \end{figure}
 

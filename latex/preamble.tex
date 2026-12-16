@@ -57,6 +57,23 @@
   backrefstyle=three
 ]{biblatex}
 \addbibresource{latex/references.bib}
+% Zotero writes the publisher's PDF link of many Wiley and Science entries into the note field ("\_eprint: https://...",
+% "tex.eprint: https://..."). Those unbreakable links ran into the right margin of the references (Graduate School
+% review, Dec 2026). Biber drops any note that carries such a link, so a fresh Zotero export cannot bring them back.
+\DeclareSourcemap{
+  \maps[datatype=bibtex]{
+    \map{
+      \step[fieldsource=note, match=\regexp{eprint:\s*https?://}, final]
+      \step[fieldset=note, null]
+    }
+  }
+}
+% Any URL or DOI that remains may break after any character, and the bibliography may stretch its spaces a little,
+% so no entry can push past the text block.
+\setcounter{biburlnumpenalty}{100}
+\setcounter{biburlucpenalty}{100}
+\setcounter{biburllcpenalty}{100}
+\appto{\bibsetup}{\emergencystretch=2em}
 % Back-links: each reference lists the pages that cite it, as links back into the text.
 \DefineBibliographyStrings{english}{backrefpage={cited on p\adddot},backrefpages={cited on pp\adddot}}
 
@@ -139,6 +156,9 @@
 \setlength{\cfttabnumwidth}{\fignumbox}
 \setlength{\cftfigindent}{0pt}
 \setlength{\cfttabindent}{0pt}
+% Entry text stops 4em short of the right edge (tocloft default 2.55em), so no entry runs up to the page-number
+% column; long entries wrap to a second line instead (Graduate School review, Dec 2026).
+\cftsetrmarg{4em}
 % Group labels inside the table of contents, written at once so they land before the \include'd chapters.
 \makeatletter
 \newcommand{\tocgroup}[1]{\immediate\write\@auxout{\string\@writefile{toc}{\unexpanded{\vspace{10pt}\noindent #1\par}}}}
